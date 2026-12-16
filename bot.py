@@ -4,12 +4,12 @@ import feedparser
 import requests
 from google import genai
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-CHAT_ID = os.environ.get("CHAT_ID")
+TELEGRAM_TOKEN = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
+CHAT_ID = (os.environ.get("CHAT_ID") or "").strip()
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
+GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
+GROQ_API_KEY = (os.environ.get("GROQ_API_KEY") or "").strip()
+OPENROUTER_API_KEY = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
 
 gemini_client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
@@ -121,14 +121,20 @@ def summarize_and_translate(title, summary):
 
 
 def send_telegram_message(text, link):
+    if not TELEGRAM_TOKEN or not CHAT_ID:
+        raise RuntimeError("TELEGRAM_TOKEN அல்லது CHAT_ID அமைக்கப்படவில்லை.")
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    message = f"{text}\n\n🔗 முழு விவரம்: {link}"
+    suffix = f"\n\n🔗 முழு விவரம்: {link}"
+    max_body_len = max(200, 3900 - len(suffix))
+    clean_text = text[:max_body_len]
+    message = f"{clean_text}{suffix}"
     payload = {
         "chat_id": CHAT_ID,
         "text": message
     }
     r = requests.post(url, json=payload, timeout=20)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"Telegram HTTP {r.status_code}: {r.text}")
 
 
 def check_news():
@@ -142,6 +148,7 @@ def check_news():
                 tamil_news = summarize_and_translate(entry.get("title", ""), entry.get("summary", ""))
                 send_telegram_message(tamil_news, link)
                 sent_links.add(link)
+                print(f"Telegram-க்கு அனுப்பப்பட்டது: {link}")
                 time.sleep(5)
             except Exception as e:
                 print(f"செய்தி அனுப்புவதில் பிழை ({link}): {e}")
