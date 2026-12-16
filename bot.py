@@ -27,7 +27,7 @@ def build_prompt(title, summary):
 கீழே உள்ள தொழில்நுட்பச் செய்தியைப் படித்து, அதன் அசல் கருத்து சற்றும் மாறாமல் தமிழில் சுருக்கமாகத் தரவும்.
 
 விதிமுறைகள்:
-1. செய்திக்கு மிகப் பொருத்தமான, கவர்ச்சிகரமான ஒரு தலைப்பை (Heading) முதலில் **Bold** எழுத்துக்களில் கொடுக்கவும்.
+1. செய்திக்கு மிகப் பொருத்தமான, கவர்ச்சிகரமான ஒரு தலைப்பை (Heading) முதலில் கொடுக்கவும்.
 2. அதற்கடுத்து செய்தியின் சாராம்சத்தை 5 முதல் 10 வரிகளுக்குள் தெளிவான, எளிய தமிழில் சுருக்கமாக எழுதவும்.
 3. AI Agents, Automation போன்ற தொழில்நுட்பச் சொற்களைத் தேவைக்கேற்ப ஆங்கிலத்திலேயே பயன்படுத்தலாம்.
 4. வேறு கூடுதல் முன்னுரை அல்லது விளக்கங்களைத் சேர்க்க வேண்டாம்.
@@ -41,7 +41,7 @@ def call_gemini(prompt):
     if not GEMINI_API_KEY or not gemini_client:
         raise RuntimeError("GEMINI_API_KEY அமைக்கப்படவில்லை.")
     response = gemini_client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt
     )
     text = (response.text or "").strip()
@@ -125,8 +125,7 @@ def send_telegram_message(text, link):
     message = f"{text}\n\n🔗 முழு விவரம்: {link}"
     payload = {
         "chat_id": CHAT_ID,
-        "text": message,
-        "parse_mode": "Markdown"
+        "text": message
     }
     r = requests.post(url, json=payload, timeout=20)
     r.raise_for_status()
