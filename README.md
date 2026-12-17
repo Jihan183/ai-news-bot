@@ -50,3 +50,6 @@ ai-news-bot/
 ├── sent_links.txt            # ஏற்கனவே அனுப்பப்பட்ட செய்தி இணைப்புகளின் பட்டியல்
 └── README.md                 # திட்ட வழிகாட்டி மற்றும் ஆவணம்
 
+
+## BY: MOHAMAD JIHAN SAYIDHU. ( SJ / SimJ)
+
