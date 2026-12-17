@@ -51,5 +51,5 @@ ai-news-bot/
 └── README.md                 # திட்ட வழிகாட்டி மற்றும் ஆவணம்
 
 
-## BY: MOHAMAD JIHAN SAYIDHU. ( SJ / SimJ)
+## BY: MOHAMAD JIHAN SAYIDHU. ( SJ / SimJ )
 
